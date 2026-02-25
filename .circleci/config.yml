@@ -63,8 +63,7 @@ workflows:
         filters:
           branches:
             only:
-              - develop
-              - pm-1127_1
+              - dev
             
     # Production builds are exectuted only on tagged commits to the
     # master branch.
