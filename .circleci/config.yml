@@ -39,6 +39,8 @@ builddeploy_steps: &builddeploy_steps
           jq -e --arg user "$image_user" '
             .runtimePlatform = {operatingSystemFamily: "LINUX", cpuArchitecture: "X86_64"}
             | .containerDefinitions[0].user = $user
+            | .volumes += [{name: "submission-temp"}]
+            | .containerDefinitions[0].mountPoints += [{sourceVolume: "submission-temp", containerPath: "/tmp", readOnly: false}]
           ' "$skeleton" > "$skeleton.next"
           mv "$skeleton.next" "$skeleton"
         fi
