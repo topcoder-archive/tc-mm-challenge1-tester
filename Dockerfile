@@ -11,4 +11,6 @@ WORKDIR /app
 COPY --from=builder /app/target/java-scorer-1.0.0.jar ./java-scorer.jar
 COPY scripts/ ./scripts/
 RUN chmod +x scripts/*.sh
-ENTRYPOINT ["./scripts/entrypoint.sh"] 
+RUN addgroup -S scorer && adduser -S -G scorer scorer
+USER scorer
+ENTRYPOINT ["./scripts/entrypoint.sh"]

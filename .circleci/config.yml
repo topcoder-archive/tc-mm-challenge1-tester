@@ -31,6 +31,17 @@ builddeploy_steps: &builddeploy_steps
         source awsenvconf
         ./psvar-processor.sh -t appenv -p /config/${APPNAME}/deployvar
         source deployvar_env
+        if [ "$DEPLOY_ENV" = DEV ]; then
+          set -eu
+          image_user=$(docker image inspect --format '{{.Config.User}}' "$APPNAME:latest")
+          test "$image_user" = "scorer"
+          skeleton="$HOME/buildscript/base_template_v2.json"
+          jq -e --arg user "$image_user" '
+            .runtimePlatform = {operatingSystemFamily: "LINUX", cpuArchitecture: "X86_64"}
+            | .containerDefinitions[0].user = $user
+          ' "$skeleton" > "$skeleton.next"
+          mv "$skeleton.next" "$skeleton"
+        fi
         ./master_deploy.sh -d ECS -e $DEPLOY_ENV -t latest -i ${APPNAME} -p FARGATE
 
 jobs:
